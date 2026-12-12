@@ -5,7 +5,7 @@
   // v16: local DeepSeek-V3 tokenizer; local counts are references, not billing.
   // Official tokenizer revision: e815299b0bcbac849fa540c768ef21845365c9eb
   // @huggingface/tokenizers 0.2.0 (Apache-2.0); see accompanying notices.
-  const VERSION = 'v19';
+  const VERSION = 'v19.1';
   const FETCH_STATE_KEY = '__TH_TOOL_GUARD_FETCH_STATE_V16__';
   const FETCH_GUARD_MARK = '__TH_TOOL_GUARD_FETCH_MARK_V16__';
   const CONFIG_KEY = 'TH_TOOL_GUARD_V13'; // 与旧版本共用同一存储键，保证配置无缝延续。

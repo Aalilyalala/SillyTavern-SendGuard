@@ -1,30 +1,54 @@
 # SillyTavern SendGuard
 
-SillyTavern 的发送检查、用量统计与输出 Token 管理插件。项目代号：`SillyTavern-SendGuard`。
+SillyTavern 发送检查插件：拦截危险请求、限制输入 Token、固定输出 Token，并统计用量。
 
-v19 在保留原 v18 主要能力的基础上增加：
+## 功能
 
-- 固定输出 Token 上限：处理 OpenAI 兼容接口的 `max_tokens`、`max_completion_tokens`，以及 Gemini 的 `generationConfig.maxOutputTokens`。
-- 输出 Token 测试模式：只记录和提示差异，不改写真实请求。
-- 输出上限改写统计。
-- 测试模式下区分“本来会拦截”和“真正拦截”。
-- 液态毛细玻璃风格设置面板：柔和渐变、半透明卡片、圆润控件、移动端适配、减少透明度/减少动画兼容。
-- 继续保留原版的请求检查、XHR/fetch 接管、DeepSeek 本地参考 Token、IndexedDB 用量统计、SSE 用量读取和诊断日志。
+- 发送检查：拦截工具调用、重复发送、超大请求和不符合要求的末条消息。
+- 测试模式：只提示，不拦截，方便先确认规则。
+- 输入 Token：计算输入 Token，并按最少/最多值限制发送。
+- 输出 Token：统一设置 `max_tokens`、`max_completion_tokens` 或 Gemini 的 `maxOutputTokens`。
+- 用量统计：读取接口返回的输入/输出用量，并保存到当前浏览器。
+- 液态玻璃界面：圆润卡片、半透明渐变、柔和阴影、移动端适配。
 
-## 使用
+## 下载和导入
 
-直接导入 [dist/sillytavern-send-guard-v19.json](dist/sillytavern-send-guard-v19.json)。新功能默认关闭，升级后先打开“测试模式”，确认日志和请求参数符合预期，再关闭测试模式并开启实际输出上限。
+不要把仓库主页地址粘到酒馆下载框：
 
-固定输出 Token 的规则：
+```text
+https://github.com/Aalilyalala/SillyTavern-SendGuard
+```
 
-1. 请求已有 `max_completion_tokens` 时，自动模式优先修改它，并删除冲突的 `max_tokens`。
-2. 否则修改 `max_tokens`。
-3. Gemini 请求修改 `generationConfig.maxOutputTokens`。
-4. 请求缺少字段时，只有打开“缺少字段时自动补充”才会补上。
-5. “只提示，不实际修改请求”打开时，插件会显示差异但不会改变发出的正文。
-6. 总开关“发送前检查”关闭时，原有拦截规则不拦截；固定输出设置仍按自己的开关工作。
+这是网页地址，不是插件文件地址。
 
-输出 Token 是请求参数上限，不等于服务器最终实际生成的 Token。实际用量优先以接口返回和中转站账单为准。
+请使用下面的 JSON 直链：
+
+```text
+https://raw.githubusercontent.com/Aalilyalala/SillyTavern-SendGuard/main/dist/sillytavern-send-guard-v19.1.json
+```
+
+也可以打开下面的文件页面，点右上角下载：
+
+[下载 sillytavern-send-guard-v19.1.json](https://github.com/Aalilyalala/SillyTavern-SendGuard/blob/main/dist/sillytavern-send-guard-v19.1.json)
+
+如果酒馆仍然下载失败，请先在浏览器打开 Raw 直链，确认能看到以 `{` 开头的 JSON 文本，再复制完整直链。另一种方法是先下载 JSON 文件，再在酒馆的脚本设置中选择“导入文件”。
+
+## 第一次使用
+
+1. 打开“发送检查”。
+2. 先打开“测试模式”，只提示、不拦截。
+3. 如果需要，打开“固定输出上限”，填写最大输出 Token，例如 `4096`。
+4. 确认几次请求没有问题后，关闭“测试：只提示，不修改”。
+5. 被误拦时点“本次放行”，再重新发送。
+
+### 输出 Token 怎么设置
+
+- “自动判断”：自动识别 OpenAI 兼容接口或 Gemini。
+- “最大输出 Token”：例如填 `4096`。
+- “没有上限时自动添加”：请求没有输出字段时，自动补上。
+- “测试：只提示，不修改”：只显示发现的差异，不改变真正发送的请求。
+
+输出 Token 是请求上限，不是实际账单。实际用量以接口返回和服务商账单为准。
 
 ## 开发
 
@@ -34,18 +58,16 @@ npm run check-lines
 npm test
 ```
 
-`src/compat/` 是按功能边界切开的兼容源码片段，构建时按文件名顺序拼回一个 IIFE。每个源码/config 文件不超过 300 行；`assets/deepseek-worker/part-*.jsfrag` 是按大小切开的独立第三方压缩资源，不参与业务代码阅读和修改。
+`src/compat/` 是按功能切开的源码片段，构建时按文件名顺序合并成一个可导入脚本。每个源码/config 文件不超过 300 行。`assets/deepseek-worker/part-*.jsfrag` 是独立的第三方分词器资源片段，不参与业务代码修改。
 
-构建结果只有一个用户导入文件：
+构建结果：
 
 ```text
-dist/sillytavern-send-guard-v19.json
+dist/sillytavern-send-guard-v19.1.json
 ```
 
-正常开发只需要修改 `src/compat/` 后执行 `npm run build`。公开仓库不包含个人聊天、头像或 API 配置。
+## 隐私和许可证
 
-## 安全与隐私
+插件不主动上传聊天正文、密钥或用量记录。记录保存在当前 SillyTavern 地址的浏览器 IndexedDB/localStorage 中。
 
-插件不主动上传聊天正文、密钥或用量记录。用量记录在当前 SillyTavern 地址的浏览器 IndexedDB 中，配置和分类统计在 localStorage 中。公开仓库前请检查诊断导出、个人头像、API 地址和密钥，不要提交个人备份。
-
-发布前请确认 `assets/deepseek-worker/` 内分词器片段的上游许可证和归属信息。项目自己的代码使用 MIT License；第三方分词器不因本项目许可证而改变许可证。
+项目自己的代码使用 MIT License。`assets/deepseek-worker/` 内的分词器来自原 v18 输入，请在二次发布前确认上游许可证和归属信息。

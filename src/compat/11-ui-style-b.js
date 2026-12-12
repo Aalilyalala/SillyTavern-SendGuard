@@ -131,51 +131,63 @@
     uiRoot.className = 'inline-drawer';
     uiRoot.innerHTML = `
       <div class="inline-drawer-toggle inline-drawer-header">
-        <span class="thtg-title">发送检查与用量统计 <span class="thtg-badge">发送前检查 · ${VERSION}</span></span>
+        <span class="thtg-title">发送检查 <span class="thtg-badge">SendGuard · ${VERSION}</span></span>
         <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
       </div>
       <div class="inline-drawer-content">
         <div class="thtg-section">
           <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-enabled><span>开启发送前检查</span></label></div>
-          <div class="thtg-fixed-policy"><b>发现不符合设置的内容，就暂停发送并提醒你</b><div class="thtg-help">通常只检查，不改聊天内容。只有你开启下面的“自动删除末尾消息”时，才会改动发送内容。</div></div>
-          <div class="thtg-row"><button type="button" class="menu_button" data-bypass-once>下一次直接发送（不检查）</button>
-            <div class="thtg-help">确定是误拦时再点。点完后，下一次发送不做检查；之后自动恢复。</div></div>
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-ignore-empty-tools><span>拦截所有工具调用</span></label>
-            <div class="thtg-help">勾选：发现工具或函数调用相关内容就暂停发送，空工具列表也会拦截。不勾选：不检查工具调用。需要同时开启上面的发送前检查。</div></div>
-          <div class="thtg-row"><label>防止短时间内重复发送（毫秒）<input type="number" min="0" step="100" data-dup-window placeholder="500"></label><div class="thtg-help">建议填 500，意思是半秒内不重复发送相同内容，避免连点产生重复调用。填 0 关闭。</div></div>
-          <div class="thtg-row"><label>最多允许发送多大的内容（字节）<input type="number" min="0" step="1000" data-max-body-bytes placeholder="留空就不限制"></label><div class="thtg-help">用来拦住异常大的请求。不是字数，也不是 Token 数；不清楚怎么填就留空。</div></div>
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-theme-follow><span>跟随手机或电脑的深色／浅色模式</span></label>
-            <div class="thtg-help">只改变这个插件面板的颜色，不影响酒馆其他界面。</div></div>
+          <div class="thtg-fixed-policy"><b>不符合规则的请求会被暂停</b><div class="thtg-help">不确定怎么设置时，先只开启“发送检查”和“测试模式”。</div></div>
+          <div class="thtg-row"><button type="button" class="menu_button" data-bypass-once>本次放行</button>
+            <div class="thtg-help">被误拦时点这里，然后重新发送。只跳过下一次检查。</div></div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-ignore-empty-tools><span>拦截工具调用</span></label>
+            <div class="thtg-help">请求里有 tools、functions 等字段时暂停发送。关闭后不检查工具。</div></div>
+          <div class="thtg-row"><label>防重复（毫秒）<input type="number" min="0" step="100" data-dup-window placeholder="500"></label><div class="thtg-help">500 = 半秒内不重复发送相同请求；填 0 关闭。</div></div>
+          <div class="thtg-row"><label>请求大小上限（字节）<input type="number" min="0" step="1000" data-max-body-bytes placeholder="留空 = 不限制"></label><div class="thtg-help">只限制请求正文大小，不是字数，也不是 Token。</div></div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-theme-follow><span>跟随系统主题</span></label>
+            <div class="thtg-help">只改变本插件的颜色。</div></div>
         </div>
 
         <div class="thtg-section">
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-hide-api-test><span>隐藏连接设置里的“测试消息”按钮</span></label>
-          <div class="thtg-help">避免误点测试按钮。不影响正常聊天；取消勾选后恢复显示。</div></div>
+          <div class="thtg-title">其他设置</div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-hide-api-test><span>隐藏“测试消息”按钮</span></label>
+          <div class="thtg-help">隐藏连接设置里的测试按钮，不影响正常聊天。</div></div>
         </div>
 
         <div class="thtg-section">
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-token-check-enabled><span>发送前计算输入 Token</span></label>
-            <div class="thtg-help">Token 是模型计算用量的单位，不等于字数。关闭后不再本地计算，也不检查下面的上下限；历史用量仍会记录。</div></div>
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-token-filter><span>输入 Token 太少或太多时，暂停发送</span></label>
-            <div class="thtg-help">按下面设置的最少和最多 Token 检查；不想设限就把数字留空。需要同时开启上面的计算开关。</div></div>
-          <div class="thtg-row"><label>至少多少 Token（留空不限）<input type="number" min="0" step="1" data-min-input-tokens placeholder="不限制"></label></div>
-          <div class="thtg-row"><label>最多多少 Token（留空不限）<input type="number" min="0" step="1" data-max-input-tokens placeholder="不限制"></label></div>
-          <div class="thtg-help">本地计算读取到的整组消息文字，包括实际发送的预设和历史，不只是输入框。使用 DeepSeek 分词规则，只作参考，不保证和 Gemini、Claude 或中转站的收费数字一样。下面的历史统计优先采用服务器返回的用量。</div>
+          <div class="thtg-title">输入 Token</div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-token-check-enabled><span>计算输入 Token</span></label>
+            <div class="thtg-help">只用于参考和上下限检查，不等于账单用量。</div></div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-token-filter><span>超出范围就暂停发送</span></label>
+            <div class="thtg-help">需要同时打开“计算输入 Token”。留空表示不限制。</div></div>
+          <div class="thtg-row"><label>最少 Token<input type="number" min="0" step="1" data-min-input-tokens placeholder="不限制"></label></div>
+          <div class="thtg-row"><label>最多 Token<input type="number" min="0" step="1" data-max-input-tokens placeholder="不限制"></label></div>
         </div>
 
         <div class="thtg-section">
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-last-role-check><span>检查发给模型的最后一条消息是谁写的</span></label></div>
-          <div class="thtg-row"><label>最后一条消息允许来自：
-            <select data-last-role-policy><option value="user_or_system">你，或系统提示词</option><option value="user_only">只能是你</option></select>
+          <div class="thtg-title">输出 Token</div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-output-token-enabled><span>固定输出上限</span></label>
+            <div class="thtg-help">发送前把输出上限统一改成下面的数字。</div></div>
+          <div class="thtg-row"><label>最大输出 Token<input type="number" min="1" step="1" data-output-tokens placeholder="4096"></label></div>
+          <div class="thtg-row"><label>接口格式<select data-output-field><option value="auto">自动判断</option><option value="max_tokens">max_tokens</option><option value="max_completion_tokens">max_completion_tokens</option><option value="gemini">Gemini</option></select></label></div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-output-add-missing><span>没有上限时自动添加</span></label></div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-output-test-only><span>测试：只提示，不修改</span></label></div>
+          <div class="thtg-help">默认关闭。先打开“测试：只提示，不修改”确认无误，再关闭测试并开启固定上限。</div>
+        </div>
+
+        <div class="thtg-section">
+          <div class="thtg-title">消息顺序</div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-last-role-check><span>检查最后一条消息</span></label></div>
+          <div class="thtg-row"><label>允许的角色
+            <select data-last-role-policy><option value="user_or_system">用户或系统</option><option value="user_only">仅用户</option></select>
           </label></div>
-          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-auto-fix-last-role><span>自动删除末尾不符合要求的消息，再发送</span></label>
-            <div class="thtg-help">建议保持关闭。开启后可能删掉本来要发给模型的内容；不会直接删除聊天记录。只有开启上面的末尾消息检查才会生效。</div></div>
-          <div class="thtg-fixed-policy">最后一条消息不符合要求，又没有开启自动删除时，会暂停发送并提醒你。</div>
+          <div class="thtg-row"><label class="checkbox_label"><input type="checkbox" data-auto-fix-last-role><span>自动删除不符合的末条消息</span></label>
+            <div class="thtg-help">谨慎开启。它可能改变发给模型的内容，但不会删除聊天记录。</div></div>
         </div>
 
         <div class="thtg-section">
-          <div class="thtg-title">出问题时查看记录 <span class="thtg-badge">排查发送失败</span></div>
-          <div class="thtg-help">记录什么时候发送、为什么被拦、服务器是否出错或发送是否取消。不保存聊天正文和密钥。遇到问题可以导出这份记录。</div>
+          <div class="thtg-title">统计与排错</div>
+          <div class="thtg-help">查看拦截次数、Token 用量和发送错误。不会保存聊天正文或密钥。</div>
           <pre data-diagnostic-log style="max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:7px 0 6px;padding:8px;border-radius:7px;background:rgba(0,0,0,.12);font-size:.76em;line-height:1.35;">还没有排错记录</pre>
           <button type="button" class="menu_button" data-copy-diagnostic-log>复制记录</button>
           <button type="button" class="menu_button" data-clear-diagnostic-log>清空排错记录</button>
@@ -196,7 +208,7 @@
     authorFooter.textContent = '维护者：Starlight · 基于原 v18 功能整理';
     uiRoot.querySelector('.inline-drawer-content').appendChild(authorFooter);
 
-    uiRoot.querySelector('.inline-drawer-content').insertAdjacentHTML('beforeend', "<section class=\"thtg-section thtg-user-guide\" aria-label=\"插件介绍与使用方法\">\n  <div class=\"thtg-title\">这个插件是做什么的？</div>\n  <p>它像一个“发送前的小检查员”：帮你拦住工具调用、短时间重复发送，以及不符合你设置的请求。还能记录你调用了多少次、平均用了多少 Token，方便查看用量。</p>\n  <div class=\"thtg-guide-tip\">Token 是模型计算用量的单位，不等于字数。输入是发给模型的内容，输出是模型生成的内容。</div>\n  <div class=\"thtg-title\">第一次用，怎么设置？</div>\n  <ol>\n    <li><b>先打开“开启发送前检查”。</b>不熟悉的选项保持原样就好；关闭这个总开关后不再拦截，但仍会记录用量。</li>\n    <li><b>防重复建议填 500。</b>意思是半秒内不重复发送相同内容，避免连点。填 0 就是关闭。</li>\n    <li><b>想限制输入用量，就开启两个 Token 开关。</b>先打开“发送前计算输入 Token”，再打开“输入 Token 太少或太多时，暂停发送”。例如最多填 30000，本地计算超过 30000 时就会暂停发送。最少和最多都可以留空，留空的一项不限制。</li>\n    <li><b>正文大小上限不懂就留空。</b>“检查最后一条消息”和“自动删除末尾消息”也可以先不打开，尤其不要随便开启自动删除。</li>\n    <li><b>照常聊天即可。</b>不用每次手动操作插件，它会在发送时自动检查。</li>\n  </ol>\n  <div class=\"thtg-title\">被拦住了怎么办？</div>\n  <p>先看提示，确认是哪项设置拦住了你。确定这次内容可以发送，再点“下一次直接发送（不检查）”，然后回聊天里重新发送。这个按钮不会自动重发，只让下一次跳过检查，之后自动恢复。</p>\n  <p>“拦截所有工具调用”勾选时，会拦住带有工具或函数调用相关内容的请求，空工具列表也会拦住。不需要这项保护时，取消勾选即可；Token 上下限、防重复等其他检查不受影响。</p>\n  <div class=\"thtg-title\">怎么看自己的用量？</div>\n  <p>找到“我的调用次数与 Token 用量”，选择今天、最近7天、最近30天、本月，或者自己选开始和结束日期，再点“刷新”。自己选日期时，结束当天也会算进去。</p>\n  <ul>\n    <li><b>平均每次 Token：</b>只计算拿到了用量数字的调用。没拿到数字不代表没消耗，也不会按 0 算。</li>\n    <li><b>平均每天调用：</b>包含所选范围内没使用的日子；“只算用过的日子”则不包含这些天。</li>\n    <li><b>服务器返回：</b>优先看这一项；中转站没有返回用量时，插件无法知道实际用了多少。</li>\n    <li><b>本地估算：</b>用内置 DeepSeek 分词器算的参考值，不保证和 Gemini、Claude 或中转站的收费数字一样。</li>\n  </ul>\n  <div class=\"thtg-title\">还有哪些要注意？</div>\n  <ul>\n    <li>只能记录安装后、通过已接入网络入口的调用；第三方脚本缓存的旧网络函数、跨域框架等可能无法捕获。不能保证拦截所有第三方脚本的调用，不能查询以前的账单，也不是中转站的余额查询工具。</li>\n    <li>调用失败或取消，不代表中转站一定不收费；具体以中转站账单为准。</li>\n    <li>记录保存在当前浏览器、当前酒馆地址下，不会自动同步到其他设备。清理网站数据、换浏览器或换地址后，可能看不到原来的记录，建议定期导出。</li>\n    <li>插件不保存聊天正文或密钥。清空用量记录后无法恢复，也不会停止正在生成的回复。</li>\n    <li>遇到发送问题，可以到“出问题时查看记录”里保存文本，方便排查。</li>\n  </ul>\n  <div class=\"thtg-guide-tip\">最简单的用法：打开检查 → 不熟悉的设置不动 → 正常聊天 → 想看用量时选日期并刷新。</div>\n</section>\n");
+    uiRoot.querySelector('.inline-drawer-content').insertAdjacentHTML('beforeend', "<section class=\"thtg-section thtg-user-guide\" aria-label=\"插件介绍与使用方法\">\n  <div class=\"thtg-title\">插件做什么？</div>\n  <p>发送前检查请求，拦截工具调用和重复发送；还可以限制输入 Token、固定输出 Token，并统计用量。</p>\n  <div class=\"thtg-guide-tip\">输入 Token = 发给模型的内容；输出 Token = 模型最多生成的内容。两者都不是字数。</div>\n  <div class=\"thtg-title\">第一次使用</div>\n  <ol>\n    <li><b>打开“发送检查”。</b>不确定时先打开“测试模式”，只提示、不拦截。</li>\n    <li><b>防重复填 500。</b>表示 500 毫秒内不重复发送相同请求；填 0 关闭。</li>\n    <li><b>限制输入长度。</b>打开“计算输入 Token”和“超出范围就暂停发送”，再填写最少/最多 Token。</li>\n    <li><b>其他选项不懂就保持关闭或留空。</b>尤其谨慎使用“自动删除不符合的末条消息”。</li>\n    <li><b>正常聊天。</b>插件会在请求发出前自动处理。</li>\n  </ol>\n  <div class=\"thtg-title\">被拦截怎么办？</div>\n  <p>看提示确认原因；如果确定没问题，点“本次放行”，再重新发送。它只跳过下一次检查，不会自动重发。</p>\n  <p>不想拦截工具调用，就关闭“拦截工具调用”。其他规则不受影响。</p>\n  <div class=\"thtg-title\">怎么看用量？</div>\n  <p>在“用量统计”里选择日期并刷新。结束日期当天也会统计。</p>\n  <ul>\n    <li><b>平均每次 Token：</b>只计算拿到了用量数字的调用。没拿到数字不代表没消耗，也不会按 0 算。</li>\n    <li><b>平均每天调用：</b>包含所选范围内没使用的日子；“只算用过的日子”则不包含这些天。</li>\n    <li><b>服务器返回：</b>优先看这一项；中转站没有返回用量时，插件无法知道实际用了多少。</li>\n    <li><b>本地估算：</b>用内置 DeepSeek 分词器算的参考值，不保证和 Gemini、Claude 或中转站的收费数字一样。</li>\n  </ul>\n  <div class=\"thtg-title\">注意事项</div>\n  <ul>\n    <li>只能记录安装后、经过已接入入口的请求，不能代替中转站账单。</li>\n    <li>失败或取消不代表一定不收费，最终以服务商账单为准。</li>\n    <li>记录保存在当前浏览器和酒馆地址；清理网站数据后可能丢失，建议定期导出。</li>\n    <li>插件不保存聊天正文或密钥；清空记录后无法恢复。</li>\n    <li>发送异常时，在“统计与排错”里复制或保存记录。</li>\n  </ul>\n  <div class=\"thtg-guide-tip\">推荐顺序：打开发送检查 → 测试模式确认 → 再启用需要的限制。</div>\n</section>\n");
     statusNode = uiRoot.querySelector('[data-status]');
     statsNode = uiRoot.querySelector('[data-stats]');
     diagnosticLogNode = uiRoot.querySelector('[data-diagnostic-log]');

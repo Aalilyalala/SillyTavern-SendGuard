@@ -1,6 +1,6 @@
 {
   "name": "sillytavern-sendguard",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "private": true,
   "description": "SillyTavern 发送检查、输出 Token 限制与用量统计插件",
   "type": "module",

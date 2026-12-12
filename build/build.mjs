@@ -32,15 +32,15 @@ if (/const DEEPSEEK_WORKER_SOURCE = __STSG_TOKENIZER_SOURCE__/.test(content)) th
 const output = {
   type: 'script',
   enabled: true,
-  name: 'SillyTavern · 发送检查与用量统计 v19（液态玻璃·固定输出 Token）',
-  id: 'st-send-guard-usage-stats-v19',
+  name: 'SillyTavern · 发送检查 v19.1（简明版·固定输出 Token）',
+  id: 'st-send-guard-usage-stats-v19-1',
   content,
-  info: 'v19：保留发送检查、完整用量统计与诊断功能；新增固定输出 Token 处理、测试模式统计与液态玻璃 UI。',
+  info: 'v19.1：发送检查、输入/输出 Token、用量统计与液态玻璃界面。',
   button: { enabled: true, buttons: [] },
   data: {},
   export_with: { data: true, button: true },
 };
-const destination = path.join(root, 'dist', 'sillytavern-send-guard-v19.json');
+const destination = path.join(root, 'dist', 'sillytavern-send-guard-v19.1.json');
 fs.mkdirSync(path.dirname(destination), { recursive: true });
 fs.writeFileSync(destination, JSON.stringify(output, null, 2) + '\n');
 console.log(`Built ${path.relative(root, destination)} (${content.length.toLocaleString()} JS bytes)`);
