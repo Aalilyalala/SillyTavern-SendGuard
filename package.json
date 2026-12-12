@@ -1,0 +1,12 @@
+{
+  "name": "sillytavern-sendguard",
+  "version": "19.0.0",
+  "private": true,
+  "description": "SillyTavern 发送检查、输出 Token 限制与用量统计插件",
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "check-lines": "node build/check-lines.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

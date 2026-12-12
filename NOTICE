@@ -1,0 +1,9 @@
+This project includes a bundled DeepSeek tokenizer worker in assets/deepseek-worker/part-*.jsfrag. The build script concatenates these fragments in lexical order.
+
+The tokenizer source is retained from the v18 plugin input and is marked in that
+source with its upstream revision and Apache-2.0 notice. Review the upstream
+license and attribution before redistributing a modified bundle.
+
+The SillyTavern SendGuard project code is released under the MIT License in
+LICENSE. The tokenizer is a separate third-party component and is not relicensed
+by this notice.
